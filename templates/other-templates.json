@@ -1,0 +1,8 @@
+[
+  {"id": "web-application", "name": "Web Application", "category": "Web"},
+  {"id": "mobile-app", "name": "Mobile App", "category": "Mobile"},
+  {"id": "authentication-system", "name": "Authentication System", "category": "Security"},
+  {"id": "data-pipeline", "name": "Data Pipeline", "category": "Data"},
+  {"id": "payment-integration", "name": "Payment Integration", "category": "Fintech"},
+  {"id": "admin-dashboard", "name": "Admin Dashboard", "category": "Internal Tools"}
+]

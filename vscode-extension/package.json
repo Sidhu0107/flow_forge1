@@ -1,0 +1,35 @@
+{
+  "name": "flowforge-vscode",
+  "version": "0.1.0",
+  "publisher": "flowforge",
+  "engines": {"vscode": "^1.85.0"},
+  "categories": ["Other"],
+  "activationEvents": ["onStartup"],
+  "main": "./src/extension",
+  "contributes": {
+    "commands": [
+      {"command": "flowforge.startPipeline", "title": "Start Pipeline"},
+      {"command": "flowforge.startPipelineFromFile", "title": "Start Pipeline from File"},
+      {"command": "flowforge.viewPipelines", "title": "View Pipelines"},
+      {"command": "flowforge.approveStage", "title": "Approve Stage"},
+      {"command": "flowforge.rejectStage", "title": "Reject Stage"},
+      {"command": "flowforge.connectLive", "title": "Connect Live"},
+      {"command": "flowforge.refreshPipelines", "title": "Refresh Pipelines"}
+    ],
+    "configuration": [
+      {
+        "title": "FlowForge",
+        "properties": {
+          "flowforge.apiUrl": {
+            "type": "string",
+            "default": "http://localhost:8000"
+          },
+          "flowforge.apiKey": {
+            "type": "string",
+            "default": ""
+          }
+        }
+      }
+    ]
+  }
+}
