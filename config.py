@@ -1,62 +1,55 @@
-# Application Configuration
-# All sensitive values should be set via environment variables
+"""FlowForge Configuration - All environment variables via pydantic-settings."""
 
-import os
-from datetime import timedelta
+from functools import lru_cache
+from typing import Optional
 
-
-class Config:
-    """Base configuration."""
-    SECRET_KEY = os.environ.get('SECRET_KEY', os.urandom(32))
-    
-    # Database
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'DATABASE_URL', 
-        'sqlite:///tasks.db'
-    )
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    
-    # Logging
-    LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO')
-    LOG_FORMAT = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    
-    # CORS
-    CORS_ORIGINS = os.environ.get('CORS_ORIGINS', '*')
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class DevelopmentConfig(Config):
-    """Development configuration."""
-    DEBUG = True
-    SQLALCHEMY_ECHO = True
+class FlowForgeSettings(BaseSettings):
+    """All configuration via environment variables."""
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    # Required - server crashes without these
+    anthropic_api_key: str = Field(default="", description="Anthropic API key (sk-ant-...)")
+    openai_api_key: str = Field(default="", description="OpenAI API key (sk-...)")
+    api_key: str = Field(default="", description="Static API key for auth")
+
+    # Optional - features degrade gracefully if absent
+    database_url: str = Field(default="", description="PostgreSQL connection URL")
+    redis_url: str = Field(default="", description="Redis connection URL")
+    github_token: str = Field(default="", description="GitHub personal access token")
+    github_org: str = Field(default="", description="GitHub organization")
+    slack_bot_token: str = Field(default="", description="Slack bot token (xoxb-...)")
+    slack_signing_secret: str = Field(default="", description="Slack signing secret")
+    slack_approval_channel: str = Field(default="#flowforge-approvals", description="Slack channel for approvals")
+    jira_url: str = Field(default="", description="Jira instance URL")
+    jira_username: str = Field(default="", description="Jira username")
+    jira_api_token: str = Field(default="", description="Jira API token")
+    jira_project_key: str = Field(default="", description="Default Jira project key")
+    notion_token: str = Field(default="", description="Notion integration token")
+    notion_database_id: str = Field(default="", description="Notion database ID")
+    datadog_api_key: str = Field(default="", description="Datadog API key")
+    aws_access_key_id: str = Field(default="", description="AWS access key")
+    aws_secret_access_key: str = Field(default="", description="AWS secret key")
+    aws_region: str = Field(default="us-east-1", description="AWS region")
+    s3_bucket: str = Field(default="flowforge-artifacts", description="S3 bucket for artifacts")
+    langsmith_api_key: str = Field(default="", description="LangSmith API key")
+    langchain_tracing_v2: bool = Field(default=False, description="Enable LangChain tracing")
+
+    # Server configuration
+    dashboard_origin: str = Field(default="http://localhost:5173", description="CORS origin for dashboard")
+    max_qa_iterations: int = Field(default=3, description="Max self-healing QA iterations")
+    pipeline_timeout_seconds: int = Field(default=3600, description="Pipeline timeout")
+    env: str = Field(default="development", description="Environment")
 
 
-class TestingConfig(Config):
-    """Testing configuration."""
-    TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
-    WTF_CSRF_ENABLED = False
+@lru_cache
+def get_settings() -> FlowForgeSettings:
+    """Get cached settings instance."""
+    return FlowForgeSettings()
 
 
-class ProductionConfig(Config):
-    """Production configuration."""
-    DEBUG = False
-    
-    def __init__(self):
-        super().__init__()
-        # Enforce secret key from environment in production
-        if not os.environ.get('SECRET_KEY'):
-            raise ValueError("SECRET_KEY environment variable must be set in production")
-
-
-class StagingConfig(ProductionConfig):
-    """Staging configuration."""
-    DEBUG = True
-
-
-config = {
-    'development': DevelopmentConfig,
-    'testing': TestingConfig,
-    'production': ProductionConfig,
-    'staging': StagingConfig,
-    'default': DevelopmentConfig
-}
+settings = get_settings()

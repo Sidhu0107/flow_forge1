@@ -1,0 +1,16 @@
+[
+  {
+    "id": "rest-api",
+    "name": "REST API",
+    "description": "Backend REST API with authentication",
+    "category": "Backend",
+    "jira_epic_name": "Build REST API",
+    "suggested_sprints": 3,
+    "estimated_story_points": 21,
+    "sections": [
+      {"id": "overview", "title": "Overview", "description": "API overview", "required": true},
+      {"id": "endpoints", "title": "Endpoints", "description": "API endpoints", "required": true},
+      {"id": "auth", "title": "Authentication", "description": "Auth method", "required": true}
+    ]
+  }
+]
