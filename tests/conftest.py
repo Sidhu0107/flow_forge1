@@ -1,38 +1,62 @@
-"""FlowForge pytest fixtures."""
-
+"""
+Test configuration and fixtures.
+"""
 import pytest
+from datetime import datetime
+
+from app.factory import create_app
+from app.extensions import db
+from app.models.task import Task
+
+
+@pytest.fixture(scope="function")
+def app():
+    """Create application for the tests."""
+    app = create_app("testing")
+    
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture(scope="function")
+def client(app):
+    """Create a test client for the tests."""
+    with app.test_client() as test_client:
+        yield test_client
 
 
 @pytest.fixture
-def mock_state():
-    """Mock PipelineState."""
-    from graph.state import PipelineState, UserStory
-
-    return PipelineState(
-        project_id="test-123",
-        app_name="test-app",
-        repo="testorg/test-repo",
-        raw_requirements="Build a login API",
-        user_stories=[
-            UserStory(
-                id="story-1",
-                title="User login",
-                description="As a user, I can log in",
-                acceptance_criteria=["Valid credentials work"],
-                priority="high",
-                story_points=3,
-            )
-        ],
+def sample_task(app):
+    """Create a sample task for testing."""
+    task = Task(
+        title="Test Task",
+        description="This is a test task",
+        completed=False,
+        priority=1,
+        due_date=datetime(2025, 12, 31, 23, 59, 59)
     )
+    db.session.add(task)
+    db.session.commit()
+    
+    task_id = task.id
+    yield task_id
 
 
 @pytest.fixture
-def mock_agents(monkeypatch):
-    """Mock agent calls."""
-    def mock_call_model(task, system, user):
-        return {"content": '{"user_stories": []}', "tokens_in": 100, "tokens_out": 50, "cost_usd": 0.001}
-
-    monkeypatch.setattr("agents.base_agent.call_model", mock_call_model)
-
-
-__all__ = ["mock_state", "mock_agents"]
+def sample_tasks(app):
+    """Create multiple sample tasks for testing."""
+    tasks = [
+        Task(title="Task 1", completed=False, priority=2),
+        Task(title="Task 2", completed=True, priority=1),
+        Task(title="Task 3", completed=False, priority=0),
+        Task(title="Task 4", completed=True, priority=2),
+        Task(title="Task 5", completed=False, priority=1),
+    ]
+    for task in tasks:
+        db.session.add(task)
+    db.session.commit()
+    
+    yield [task.id for task in tasks]
